@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lab11 Gr3 BaoCao</title>
+  <style>
+@page { size: A4; margin: 18mm 16mm; }
+body {
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  line-height: 1.55;
+  font-size: 10.5pt;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 28px;
+}
+h1 {
+  color: #0f766e;
+  font-size: 18pt;
+  border-bottom: 2px solid #0f766e;
+  padding-bottom: 6px;
+  margin-top: 0;
+}
+h2 {
+  color: #115e59;
+  font-size: 13.5pt;
+  margin-top: 20px;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 3px;
+  page-break-after: avoid;
+}
+h3 { color: #0f172a; font-size: 11.5pt; margin-top: 14px; page-break-after: avoid; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 14px;
+  font-size: 9.5pt;
+  font-variant-numeric: tabular-nums;
+  page-break-inside: avoid;
+}
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #f0fdfa; color: #115e59; font-weight: 600; }
+code, pre {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 9pt;
+  background: #f8fafc;
+  border-radius: 4px;
+}
+code { padding: 1px 4px; border: 1px solid #e2e8f0; }
+pre { padding: 10px 12px; border: 1px solid #e2e8f0; overflow-x: auto; page-break-inside: avoid; }
+pre code { border: none; padding: 0; }
+blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  background: #f0fdfa;
+  border-left: 3px solid #0f766e;
+  color: #134e4a;
+}
+.print-bar {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5pt;
+}
+.print-btn {
+  background: #0f766e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media print {
+  body { padding: 0; max-width: none; }
+  .print-bar { display: none; }
+}
+</style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>Bản định dạng chuẩn A4 · Nhấn <strong>Ctrl+P → Save as PDF</strong> để xuất file nộp LMS</span>
+    <button class="print-btn" onclick="window.print()">In / Xuất PDF</button>
+  </div>
+  <h1>BÁO CÁO THỰC HÀNH LAB11 – MAXIMUM PARSIMONY VÀ THUẬT TOÁN FITCH</h1>
+<p><strong>Học phần:</strong> MAT3390 – Nhập môn Tin sinh học<br />
+<strong>Hướng thực hành:</strong> Hướng C – Ứng dụng tương tác minh họa thuật toán (<em>Fitch Parsimony Studio</em>)<br />
+<strong>Nhóm thực hiện:</strong> Nhóm <strong>Gr3</strong> (3 thành viên)<br />
+<strong>Kho lưu trữ GitHub:</strong> <a href="https://github.com/TuanThichCode100/MaxParsimony_Fitch_C">https://github.com/TuanThichCode100/MaxParsimony_Fitch_C</a><br />
+<strong>Link Demo GitHub Pages:</strong> <a href="https://tuanthichcode100.github.io/MaxParsimony_Fitch_C/">https://tuanthichcode100.github.io/MaxParsimony_Fitch_C/</a></p>
+<hr />
+<h2>1. Đặt vấn đề &amp; Khung 6 câu hỏi kiểm soát</h2>
+<h3>1.1. Tóm tắt đề bài (Khung 6 câu hỏi – Slide 04)</h3>
+<ol>
+<li><strong>Câu hỏi sinh học:</strong> Trên bộ dữ liệu chuẩn (<code>D1–D3</code>) và bộ dữ liệu thực tế từ NCBI gồm 6 chủng Coronavirus ở vùng gene Spike (<code>D4</code>: Wuhan-Hu-1, Alpha, Delta, Omicron, RaTG13, SARS-CoV), topology cây tiến hóa nào cần ít bước thay thế nucleotide nhất theo tiêu chuẩn <strong>Maximum Parsimony (MP)</strong>; các trạng thái tổ tiên giả định có duy nhất hay hòa; và việc chọn chính sách xử lý khoảng trống (<code>gap</code>) tác động như thế nào đến điểm parsimony và cây tối ưu?</li>
+<li><strong>Dữ liệu vào:</strong> Bảng gióng cột $n \times m$ định dạng FASTA hoặc <code>NHÃN CHUỖI</code>, cùng tập cây ứng viên dạng Newick (có hoặc không có độ dài nhánh).</li>
+<li><strong>Chất lượng / Policy:</strong></li>
+<li>Cây bắt buộc là <strong>cây nhị phân có gốc</strong> (2 con mỗi nút trong); độ dài nhánh chỉ đọc cú pháp và bỏ qua khi tính điểm; không tự sửa dữ liệu lỗi mà báo lỗi có mã (<code>TOO_FEW_SEQUENCES</code>, <code>BAD_LABEL</code>, <code>EMPTY_SEQUENCE</code>, <code>INVALID_SYMBOL</code>, <code>UNEQUAL_LENGTH</code>, <code>BAD_SITE</code>, <code>BAD_NEWICK</code>, <code>NOT_BINARY</code>, <code>BAD_NODE_NAME</code>, <code>LEAF_MISMATCH</code>).</li>
+<li>Hỗ trợ chuyển đổi minh bạch 3 chính sách gap: <code>STRICT_ACGT</code> (mặc định Lab11), <code>DROP_GAPS</code> (loại mọi cột có <code>-</code>), và <code>GAP_AS_5TH</code> (coi <code>-</code> là trạng thái thứ 5).</li>
+<li>Quy tắc hòa trạng thái: <code>A &lt; C &lt; G &lt; T (&lt; -)</code>. Gốc chọn <code>min(S_root)</code>; nút con giữ <code>a(cha)</code> nếu <code>a(cha) ∈ S_v</code>, ngược lại chọn <code>min(S_v)</code> (đảm bảo luôn tối ưu, tránh bẫy chọn ngẫu nhiên của giáo trình LSV tr.117).</li>
+<li>Quy tắc hòa giữa các cây: trả về mọi cây đạt $P_{\min}$, sắp theo tên tăng dần.</li>
+<li><strong>Mô hình / Thuật toán:</strong> Chi phí thay thế đồng nhất 0/1; giải từng vị trí bằng <strong>thuật toán Fitch 2 bước</strong> ($O(n)$ mỗi vị trí, $O(n \cdot m)$ toàn bộ alignment).</li>
+<li><strong>Kết quả / Kiểm thử:</strong> Bất biến <code>số cạnh thay đổi ở Bước 2 = điểm Bước 1</code>, <code>đổi gốc không đổi điểm P(T)</code>, đối chiếu khớp 100% giữa chạy tay ↔ <code>fitch_core.py</code> ↔ <code>Sankoff (0/1)</code> ↔ <code>Biopython ParsimonyScorer</code>.</li>
+<li><strong>Diễn giải &amp; Giới hạn:</strong> Cây MP tối ưu chỉ mang tính tương đối trên tập cây đã xét, chịu ảnh hưởng của homoplasy, tie policy, gap policy và không đồng nghĩa với "lịch sử tiến hóa thật".</li>
+</ol>
+<hr />
+<h2>2. Chạy tay thuật toán Fitch: Vị trí 5 trên T1 (D1)</h2>
+<p>Xét dữ liệu chuẩn <strong>D1</strong> tại <strong>vị trí 5</strong> (đánh số 1-based; mẫu vị trí theo thứ tự nhãn <code>A &lt; B &lt; C &lt; D &lt; E</code>):</p>
+<p>$$\text{Lá}: \quad A = \text{C}, \quad B = \text{A}, \quad C = \text{A}, \quad D = \text{C}, \quad E = \text{C}$$</p>
+<p>Cây ứng viên <strong>T1</strong>: <code>((A:0.10,B:0.20)X:0.30,(C:0.25,(D:0.05,E:0.15)W:0.10)Y:0.20)R;</code></p>
+<h3>2.1. Bước 1: Duyệt hậu thứ tự (<code>A, B, X, C, D, E, W, Y, R</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Nút $v$</th>
+<th>Hai con $(x, y)$</th>
+<th>Tập con $(S_x, S_y)$</th>
+<th>$S_x \cap S_y$</th>
+<th>Phép toán</th>
+<th>$S_v$</th>
+<th>Cộng điểm</th>
+<th>Tổng tích lũy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td>Lá $A, B$</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Khởi tạo lá</td>
+<td>${C}, {A}$</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>$X$</strong></td>
+<td>$(A, B)$</td>
+<td>${C}, {A}$</td>
+<td>$\varnothing$</td>
+<td><strong>Hợp ($\cup$)</strong></td>
+<td><strong>${A, C}$</strong></td>
+<td><strong>+1</strong></td>
+<td>1</td>
+</tr>
+<tr>
+<td>4–6</td>
+<td>Lá $C, D, E$</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Khởi tạo lá</td>
+<td>${A}, {C}, {C}$</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>$W$</strong></td>
+<td>$(D, E)$</td>
+<td>${C}, {C}$</td>
+<td>${C}$</td>
+<td><strong>Giao ($\cap$)</strong></td>
+<td><strong>${C}$</strong></td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>$Y$</strong></td>
+<td>$(C, W)$</td>
+<td>${A}, {C}$</td>
+<td>$\varnothing$</td>
+<td><strong>Hợp ($\cup$)</strong></td>
+<td><strong>${A, C}$</strong></td>
+<td><strong>+1</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>$R$ (Gốc)</strong></td>
+<td>$(X, Y)$</td>
+<td>${A, C}, {A, C}$</td>
+<td>${A, C}$</td>
+<td><strong>Giao ($\cap$)</strong></td>
+<td><strong>${A, C}$</strong></td>
+<td>0</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Kết luận Bước 1:</em> Điểm parsimony tại vị trí 5 trên <code>T1</code> là <strong>$P_5(T1) = 2$</strong> (do 2 lần lấy hợp tại nút <code>X</code> và nút <code>Y</code>), khớp hoàn toàn với giá trị neo §4.2.</p>
+<h3>2.2. Bước 2: Duyệt tiền thứ tự (<code>R, X, A, B, Y, C, W, D, E</code>) &amp; Trường hợp hòa</h3>
+<p>Vì $S_R = {A, C}$ có 2 trạng thái đồng tối ưu, tồn tại <strong>2 cách gán tổ tiên hợp lệ</strong> đều cho đúng <strong>2 cạnh đổi</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Nút $v$</th>
+<th>$S_v$</th>
+<th><strong>Phương án 1 (Mặc định <code>A &lt; C &lt; G &lt; T</code>: Gốc $R=A$)</strong></th>
+<th><strong>Phương án 2 (Đổi gốc hòa: Gốc $R=C$)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$R$</strong></td>
+<td>${A, C}$</td>
+<td>$a(R) = \mathbf{A}$ (min)</td>
+<td>$a(R) = \mathbf{C}$ (hòa)</td>
+</tr>
+<tr>
+<td><strong>$X$</strong></td>
+<td>${A, C}$</td>
+<td>$a(R)=A \in S_X \Rightarrow a(X) = \mathbf{A}$ (giữ cha)</td>
+<td>$a(R)=C \in S_X \Rightarrow a(X) = \mathbf{C}$ (giữ cha)</td>
+</tr>
+<tr>
+<td>$A, B$</td>
+<td>${C}, {A}$</td>
+<td>$X \to A$ đổi ($A \to C$); $X \to B$ giữ ($A$)</td>
+<td>$X \to A$ giữ ($C$); $X \to B$ đổi ($C \to A$)</td>
+</tr>
+<tr>
+<td><strong>$Y$</strong></td>
+<td>${A, C}$</td>
+<td>$a(R)=A \in S_Y \Rightarrow a(Y) = \mathbf{A}$ (giữ cha)</td>
+<td>$a(R)=C \in S_Y \Rightarrow a(Y) = \mathbf{C}$ (giữ cha)</td>
+</tr>
+<tr>
+<td>$C$</td>
+<td>${A}$</td>
+<td>$Y \to C$ giữ ($A$)</td>
+<td>$Y \to C$ đổi ($C \to A$)</td>
+</tr>
+<tr>
+<td><strong>$W$</strong></td>
+<td>${C}$</td>
+<td>$a(Y)=A \notin S_W \Rightarrow a(W) = \mathbf{C}$ (<strong>đổi $Y \to W$</strong>)</td>
+<td>$a(Y)=C \in S_W \Rightarrow a(W) = \mathbf{C}$ (giữ cha)</td>
+</tr>
+<tr>
+<td>$D, E$</td>
+<td>${C}, {C}$</td>
+<td>Không đổi</td>
+<td>Không đổi</td>
+</tr>
+<tr>
+<td><strong>Tổng cạnh đổi</strong></td>
+<td>—</td>
+<td><strong>2 cạnh</strong> ($X \to A$, $Y \to W$)</td>
+<td><strong>2 cạnh</strong> ($X \to B$, $Y \to C$)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. Phương pháp &amp; Kiến trúc triển khai</h2>
+<p>Để đảm bảo tính nhất quán tuyệt đối giữa Notebook học thuật và ứng dụng Web tĩnh deploy trên GitHub Pages, nhóm sử dụng kiến trúc <strong>Single Source of Truth bằng Python thuần thư viện chuẩn (<code>src/fitch_core.py</code>)</strong>:</p>
+<ol>
+<li><strong>Lõi Python (<code>src/fitch_core.py</code>):</strong> Cài đặt không phụ thuộc thư viện ngoài gồm bộ đọc Newick (<code>parse_newick</code>, <code>check_fitch_tree</code>), bộ kiểm tra dữ liệu và 3 chính sách Gap (<code>prepare_alignment</code>), thuật toán Fitch 2 bước ghi vết chi tiết (<code>fitch_site_trace</code>, <code>parsimony_score</code>, <code>best_trees</code>), bộ liệt kê nghiệm hòa tối ưu (<code>_enumerate_optimal_ties</code>), bộ vét cạn 15 topology 5 lá (<code>all_rooted_trees_for_5_taxa</code>), hàm đối chiếu độc lập <strong><code>sankoff_zero_one_score</code></strong>, và bộ chấm bài Quiz (<code>grade_quiz_step</code>).</li>
+<li><strong>Jupyter Notebook (<code>notebooks/Lab11_Gr3_C.ipynb</code>):</strong> Nạp <code>D1–D3</code> và bộ dữ liệu thật NCBI <code>D4</code>, chạy phân tích, vẽ biểu đồ đối chiếu <code>T1</code> vs <code>T3</code>, chạy kiểm chứng 3 nguồn (<code>Fitch ↔ Sankoff 0/1 ↔ Biopython ParsimonyScorer</code>), rồi xuất tự động <code>data/presets.json</code> và <code>deliverables/Lab11_Gr3_TestPack.json</code>.</li>
+<li><strong>Ứng dụng Web tĩnh (<code>web/</code> + Pyodide <code>v0.27.5</code>):</strong> Khởi động tức thì (<code>0ms</code>) từ <code>data/presets.json</code>, đồng thời tải ngầm Pyodide + <code>src/fitch_core.py</code> để người dùng và giảng viên nhập bất kỳ cây Newick / alignment mới nào trực tiếp trên trình duyệt mà không cần backend. Giao diện gồm 4 tab:</li>
+<li><em>Tab 1:</em> Minh họa từng bước Hậu thứ tự / Tiền thứ tự trên cây SVG tương tác (<code>|◀</code>, <code>◀ Lùi</code>, <code>Tiếp ▶</code>, <code>▶|</code>, <code>⏯ Tự chạy</code>) + <strong>Tie-Break Explorer</strong> đặt 2 cách gán hòa song song + xuất Newick gắn nhãn.</li>
+<li><em>Tab 2:</em> Phân tích toàn bộ alignment, biểu đồ cột so sánh 2 cây (bấm vào cột bất kỳ để nhảy sang vết vị trí đó) và vẽ 2 cây cạnh nhau.</li>
+<li><em>Tab 3 (Mở rộng):</em> Chế độ <strong>Tự kiểm tra (Quiz Mode)</strong> ẩn tập <code>S_v</code> / <code>a(v)</code> để người học tự chọn và được lõi Python chấm &amp; giải thích từng nút.</li>
+<li><em>Tab 4:</em> Bảng kiểm chứng độc lập và trình chạy trực tiếp 5 ca <code>Lab11_Gr3_TestPack.json</code> ngay trên trình duyệt.</li>
+</ol>
+<hr />
+<h2>4. Kết quả thực nghiệm (D1–D3 &amp; Dữ liệu riêng D4 NCBI)</h2>
+<h3>4.1. Bộ dữ liệu chuẩn D1, D2, D3</h3>
+<ul>
+<li><strong>D1 (5 mẫu virus A–E, 20 nt):</strong></li>
+<li>Phân loại vị trí (1-based): <strong>5 bảo tồn</strong> (<code>1,2,3,16,19</code>), <strong>2 không mang thông tin</strong> (<code>4,17</code>), <strong>13 mang thông tin parsimony</strong> (<code>5–15, 18, 20</code>). Chặn dưới lý thuyết: $\sum (r_k - 1) = 15$.</li>
+<li>Điểm 5 cây ứng viên: <strong><code>T1 = 19</code>, <code>UPGMA = 19</code>, <code>T4 = 21</code>, <code>T5 = 24</code>, <code>T3 = 25</code></strong>. Hàm <code>best_trees</code> trả về <code>(19, ['T1', 'UPGMA'])</code>. Trên <code>T1</code>, có $19 - 15 = 4$ bước homoplasy (tại các vị trí <code>5, 8, 15, 20</code> đều tốn 2 điểm).</li>
+<li>Duyệt toàn bộ <strong>15 cây không gốc 5 lá</strong>: <code>AB|DE</code> (topology chung của <code>T1</code> và <code>UPGMA</code>) đạt cực tiểu duy nhất <strong>19</strong>; các topology còn lại phân bố từ <code>21</code> đến <code>28</code> (<code>19, 21, 21, 24, 25, 26, 26, 26, 27, 27, 27, 28, 28, 28, 28</code>).</li>
+<li>Thử nghiệm đổi gốc trên 4 cây viết khác gốc của cùng cây không gốc <code>T1</code> (Slide 12) đều giữ nguyên $P(T) = 19$.</li>
+<li><strong>D2 (5 chuỗi 8 nt – bài toán UPGMA bị hòa ở Bài 10):</strong></li>
+<li>Dù thuật toán khoảng cách UPGMA bị hòa giữa <code>((A,B),((C,D),E))</code> và <code>(((A,C),B),(D,E))</code>, Fitch chấm cả hai cây UPGMA này đều <strong>5 điểm</strong>, trong khi <strong><code>T1 = ((A,B),(C,(D,E)))</code> đạt cực tiểu duy nhất <code>4</code> điểm</strong> (khớp tuyệt đối chặn dưới $\sum(r_k - 1) = 4$, 0 homoplasy) trên toàn bộ 15 cây.</li>
+<li><strong>D3 (3 ví dụ giáo trình):</strong></li>
+<li><strong>LSV Hình 6.11 (<code>X1..X4</code>):</strong> 3 cây lần lượt đạt <strong><code>2, 3, 3</code></strong> (khớp sách LSV sau hiệu đính theo hình).</li>
+<li><strong>Lesk tr.254 (<code>S1..S4</code>):</strong> <code>((S1,S2),(S3,S4))</code> đạt <code>4</code>, hai cây còn lại đạt <code>6, 6</code>.</li>
+<li><strong>Com&amp;Pev2 Fig. 7.27 (<code>Chimp, Human, Seal, Whale</code>):</strong> <code>((Chimp,Human),(Seal,Whale))</code> đạt <code>8</code>, cây chia tách <code>((Chimp,Seal),(Human,Whale))</code> đạt <code>11</code>.</li>
+</ul>
+<h3>4.2. Bộ dữ liệu thật D4: 6 chủng Coronavirus vùng Spike (28 nt từ NCBI)</h3>
+<p>Dữ liệu được truy xuất xác thực từ NCBI Nucleotide (dùng công cụ <code>ncbi-sequence-fetch</code>) và gióng theo tọa độ <code>NC_045512.2</code> trên 3 khối sinh học đặc trưng của protein Spike:
+- <strong>Khối 1 (<code>nt 21763–21770</code>, cột 1–8):</strong> Vùng NTD quanh mất đoạn <strong>Δ69–70</strong> (<code>------</code> xuất hiện ở cả <code>Alpha OL461702.1</code> và <code>Omicron PP847536.1</code>, cùng khoảng trống divergence <code>-----</code> ở <code>SARS_CoV NC_004718.3</code>).
+- <strong>Khối 2 (<code>nt 22991–23000</code>, cột 9–18):</strong> Vùng RBD quanh đột biến <strong>S477N</strong> (<code>G→A</code> ở Omicron) và <strong>T478K</strong> (<code>C→A</code> ở Delta, Omicron, cũng có <code>A</code> ở RaTG13 &amp; SARS_CoV).
+- <strong>Khối 3 (<code>nt 23060–23069</code>, cột 19–28):</strong> Vùng RBD quanh đột biến hội tụ <strong>N501Y</strong> (<code>A→T</code> xuất hiện độc lập ở <code>Alpha</code>, <code>Omicron</code> và <code>SARS_CoV</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Chính sách Gap Policy</th>
+<th>Số vị trí giữ</th>
+<th>Phân loại (<code>. / u / I</code>)</th>
+<th>Chặn dưới</th>
+<th><code>T_Alpha_Omicron</code></th>
+<th><code>T_Wuhan_Alpha</code></th>
+<th><code>T_Delta_Omicron</code></th>
+<th><code>T_StarOut</code></th>
+<th>Cây tối ưu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STRICT_ACGT</code></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>Báo lỗi <code>INVALID_SYMBOL</code></td>
+<td>Báo lỗi <code>INVALID_SYMBOL</code></td>
+<td>Báo lỗi <code>INVALID_SYMBOL</code></td>
+<td>Báo lỗi <code>INVALID_SYMBOL</code></td>
+<td>Từ chối dữ liệu có <code>-</code></td>
+</tr>
+<tr>
+<td><strong><code>DROP_GAPS</code></strong></td>
+<td><strong>22</strong></td>
+<td><code>15 / 5 / 2</code></td>
+<td><code>8</code></td>
+<td><strong>9</strong></td>
+<td><strong>9</strong></td>
+<td>10</td>
+<td>10</td>
+<td><strong>Hòa: <code>T_Alpha_Omicron</code>, <code>T_Wuhan_Alpha</code> (= 9)</strong></td>
+</tr>
+<tr>
+<td><strong><code>GAP_AS_5TH</code></strong></td>
+<td><strong>28</strong></td>
+<td><code>15 / 5 / 8</code></td>
+<td><code>14</code></td>
+<td><strong>20</strong></td>
+<td>26</td>
+<td>27</td>
+<td>22</td>
+<td><strong>Duy nhất: <code>T_Alpha_Omicron</code> (= 20)</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nhận xét định lượng:</strong> Khi chuyển từ <code>DROP_GAPS</code> sang <code>GAP_AS_5TH</code>, kết quả không chỉ tăng tổng điểm từ <code>9</code> lên <code>20</code> mà còn <strong>phá thế hòa và đổi tập cây tối ưu</strong> (<code>T_Wuhan_Alpha</code> bị phạt nặng từ <code>9</code> vọt lên <code>26</code> so với <code>20</code> của <code>T_Alpha_Omicron</code>), minh họa trực quan cảnh báo trong Slide 09.</p>
+<hr />
+<h2>5. Bảng kiểm chứng độc lập &amp; Kiểm tra chéo</h2>
+<h3>5.1. Kiểm chứng trong nhóm (3 nguồn độc lập §4.3)</h3>
+<p>Toàn bộ 20 cặp <code>(Dataset × Cây)</code> trên <code>D1</code>, <code>D2</code>, <code>D3</code> (LSV, Lesk, Com&amp;Pev2) và <code>D4 (DROP_GAPS)</code> đều đạt tỷ lệ <strong>khớp 100%</strong> giữa:
+1. Chạy tay (đối với <code>D1</code> vị trí 5 và các ca neo);
+2. Lõi Python <strong><code>fitch_core.py</code></strong> (và bộ <code>pytest</code> 9 test suite gồm 15 cây <code>D1/D2</code>, 10 mã lỗi, bất biến Bước 2 &amp; đổi gốc);
+3. Thuật toán độc lập <strong><code>sankoff_zero_one_score</code></strong> (quy hoạch động chi phí 0/1);
+4. Thư viện chuẩn <strong><code>Biopython 1.86</code> (<code>Bio.Phylo.TreeConstruction.ParsimonyScorer</code>)</strong>.</p>
+<p><em>Ghi nhận kỹ thuật khi đối chiếu Biopython (§5.2 mục 2):</em> Hàm <code>ParsimonyScorer.get_score(tree, aln)</code> của Biopython gọi <code>tree.root_at_midpoint()</code> <strong>tại chỗ</strong>; với các cây Newick không có độ dài nhánh (như <code>T4</code>, <code>T5</code>, <code>D2</code>, <code>D4</code>), hàm này phát sinh lỗi <code>UnboundLocalError: cannot access local variable 'tip1'</code> vì <code>depths()</code> đều bằng <code>0.0</code>. Nhóm đã khắc phục bằng cách <code>copy.deepcopy(tree)</code> và gán độ dài nhánh giả định <code>1.0</code> cho các nhánh <code>None</code> trước khi gọi <code>ParsimonyScorer</code>, thu được kết quả trùng khớp tuyệt đối trên cả <code>20/20</code> phép kiểm chứng và toàn bộ <code>15 + 15</code> cây vét cạn.</p>
+<h3>5.2. Gói kiểm thử chéo 5 trường hợp (<code>Lab11_Gr3_TestPack.json</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Mã ca</th>
+<th>Phân loại</th>
+<th>Đầu vào chính</th>
+<th>Kết quả kỳ vọng (đã chạy PASS 5/5 trên Pyodide Web)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TC01_Anchor_D1_T1</code></td>
+<td>Neo chuẩn §4.2</td>
+<td><code>D1</code>, <code>T1</code>, vị trí 5</td>
+<td><code>P(T1) = 19</code>; vị trí 5 điểm <code>2</code>, <code>S_R={A,C}</code>, gán mặc định <code>R=A, X=A, Y=A, W=C</code></td>
+</tr>
+<tr>
+<td><code>TC02_Tie_Ancestral_Assignment</code></td>
+<td>Hòa cách gán</td>
+<td><code>((a,b)ab,c)root</code>, <code>a=A, b=C, c=G</code></td>
+<td>Điểm <code>2</code>; tổng <strong>4</strong> cách gán tối ưu <code>(A,A), (C,C), (G,A), (G,C)</code> đều có 2 cạnh đổi</td>
+</tr>
+<tr>
+<td><code>TC03_Tie_Multi_Tree_D2_UPGMA</code></td>
+<td>Hòa nhiều cây</td>
+<td><code>D2</code>, <code>{T1, UPGMA_Tie1, UPGMA_Tie2}</code></td>
+<td><code>T1 = 4</code> (tối ưu duy nhất), hai cây UPGMA hòa cùng đạt <code>5</code></td>
+</tr>
+<tr>
+<td><code>TC04_Real_D4_Coronavirus_GapPolicy</code></td>
+<td>Dữ liệu thật <code>D4</code></td>
+<td><code>D4</code> (28 nt), <code>T_Alpha_Omicron</code></td>
+<td><code>GAP_AS_5TH = 20</code>, <code>DROP_GAPS = 9</code></td>
+</tr>
+<tr>
+<td><code>TC05_Invalid_Unrooted_Tree_Error</code></td>
+<td>Cây không hợp lệ</td>
+<td><code>U1 = (A,B,(C,(D,E)W)Y)X;</code> trên <code>D1</code></td>
+<td>Bắt buộc báo lỗi mã <strong><code>NOT_BINARY</code></strong>, không tự chỉnh cây</td>
+</tr>
+</tbody>
+</table>
+<p><em>(Phần biên bản đối chiếu chéo khi trao đổi trực tiếp với nhóm Hướng A và Hướng B sẽ được ghi nhận ngay sau khi hai nhóm chạy chéo <code>Lab11_Gr3_TestPack.json</code>.)</em></p>
+<hr />
+<h2>6. Diễn giải sinh học &amp; Giới hạn của Maximum Parsimony</h2>
+<ol>
+<li><strong>Ý nghĩa phân loại vị trí:</strong> Trong <code>D1</code>, <code>5</code> cột bảo tồn và <code>2</code> cột singleton cho cùng một hằng số điểm trên mọi cây ($0$ và $1$); chỉ <code>13</code> cột <em>mang thông tin parsimony</em> mới phân biệt được <code>T1 (19)</code> với <code>T3 (25)</code>. Tương tự trên <code>D4 (DROP_GAPS)</code>, phần lớn cột bảo tồn (<code>15/22</code>) và singleton (<code>5/22</code>) không phân tách topology, chỉ <strong>2 cột mang thông tin</strong> (cột <code>T478K</code> và cột <code>N501Y</code>) quyết định cuộc đua giữa các biến thể SARS-CoV-2.</li>
+<li><strong>Nhận diện Homoplasy (tiến hóa hội tụ / song song / đảo ngược):</strong></li>
+<li>Trên <code>D1</code> (<code>T1</code>): chặn dưới $\sum(r_k - 1) = 15$ nhưng $P(T1) = 19$, tức tồn tại <strong>4 bước homoplasy</strong> tại vị trí <code>5, 8, 15, 20</code>. Chẳng hạn tại vị trí <code>20 (A C A A C)</code>, trạng thái <code>C</code> xuất hiện độc lập ở <code>B</code> và <code>E</code> (song song/hội tụ).</li>
+<li>Trên <code>D4</code> (<code>DROP_GAPS</code>): đột biến <strong>T478K (<code>C/A</code>)</strong> ủng hộ nhóm <code>(Delta, Omicron)</code> gần nhau, trong khi <strong>N501Y (<code>A/T</code>)</strong> lại ủng hộ nhóm <code>(Alpha, Omicron)</code> gần nhau. Vì vậy <strong>không tồn tại cây nào đồng thời giải thích cả hai cột không có bước thừa</strong> (cây tốt nhất có $P = 9 &gt; 8 = \text{chặn dưới}$).</li>
+<li><strong>Bẫy phóng đại trọng số Gap trong <code>GAP_AS_5TH</code>:</strong> Khi coi mỗi ký tự <code>-</code> là một trạng thái độc lập, một sự kiện sinh học duy nhất là <strong>mất đoạn Δ69–70 dài 6 nucleotide</strong> bị đếm thành <strong>6 biến cố độc lập</strong>, kéo mạnh <code>Alpha</code> và <code>Omicron</code> thành chị em (<code>20</code> điểm vs <code>26</code> điểm của <code>T_Wuhan_Alpha</code>) dù về lịch sử dịch tễ học thực tế, Alpha (B.1.1.7) và Omicron (BA.1) xuất hiện trên hai nhánh độc lập của SARS-CoV-2 và cùng tiến hóa hội tụ mất đoạn Δ69–70! Đây là minh chứng rất sâu sắc cho lý do <strong>cần thận trọng khi mã hóa indel dài thành từng cột rời rạc</strong>.</li>
+<li><strong>Small Parsimony vs Large Parsimony &amp; Giới hạn diễn giải:</strong></li>
+<li>Fitch giải <strong>chính xác</strong> bài toán <em>Small Parsimony</em> trong thời gian đa thức $O(n \cdot m)$ khi topology đã biết; nhưng tìm cây tốt nhất toàn cục (<em>Large Parsimony</em>) là bài toán <strong>NP-hard</strong> (với $n=5$ có 15 cây, nhưng $n=20$ đã lên tới $\approx 2{,}2 \times 10^{20}$ cây).</li>
+<li>Điểm nhỏ nhất trên vài cây ứng viên chưa chắc là tối ưu toàn cục, cách gán trạng thái tổ tiên thường <strong>không duy nhất</strong> (ví dụ vị trí 5 có cả gốc <code>A</code> và gốc <code>C</code>), và MP bỏ qua sự khác biệt tốc độ tiến hóa giữa các nhánh (<em>long-branch attraction</em>) nên kết quả MP chỉ là <strong>giả thuyết ít thay thế nhất theo mô hình 0/1</strong>, không được khẳng định là "lịch sử tiến hóa thật".</li>
+</ol>
+<hr />
+<h2>7. Nhật ký đóng góp nhóm Gr3 &amp; Khai báo sử dụng AI</h2>
+<h3>7.1. Nhật ký đóng góp của 3 thành viên (Nhóm Gr3)</h3>
+<p><em>(Lưu ý: các thành viên điền bổ sung Họ tên &amp; MSSV cụ thể trước khi xuất PDF nộp)</em></p>
+<table>
+<thead>
+<tr>
+<th>Thành viên</th>
+<th>Vai trò chính</th>
+<th>Phần code / thực nghiệm phụ trách</th>
+<th>Kiểm tra &amp; chịu trách nhiệm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Thành viên 1</strong> (<code>[Họ tên · MSSV]</code>)</td>
+<td>Lõi thuật toán &amp; Kiểm thử</td>
+<td>Cài đặt <code>src/fitch_core.py</code>, viết bộ <code>tests/test_fitch_core.py</code> (10 mã lỗi, bất biến, Sankoff 0/1, đối chiếu Biopython)</td>
+<td>Chạy tay vị trí 5; xác minh 100% unit test &amp; giải thích toàn bộ thuật toán Fitch 2 bước</td>
+</tr>
+<tr>
+<td><strong>Thành viên 2</strong> (<code>[Họ tên · MSSV]</code>)</td>
+<td>Dữ liệu NCBI &amp; Notebook</td>
+<td>Truy xuất 6 chủng Coronavirus từ NCBI (<code>scripts/build_d4_dataset.py</code>), xây dựng &amp; chạy <code>notebooks/Lab11_Gr3_C.ipynb</code>, xuất <code>presets.json</code> &amp; <code>Lab11_Gr3_TestPack.json</code></td>
+<td>Đối chiếu tọa độ NCBI <code>NC_045512.2</code>; kiểm tra phân tích gap policy &amp; viết diễn giải sinh học</td>
+</tr>
+<tr>
+<td><strong>Thành viên 3</strong> (<code>[Họ tên · MSSV]</code>)</td>
+<td>Web tĩnh, Triển khai &amp; Tài liệu</td>
+<td>Thiết kế <code>web/</code> (SVG từng bước, Tie Explorer, So sánh 2 cây, Quiz Mode, Pyodide), cấu hình GitHub Actions, viết báo cáo &amp; quay video demo</td>
+<td>Kiểm thử giao diện trên trình duyệt (5/5 TestPack PASS), kiểm tra link GitHub Pages &amp; tài liệu nộp</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2. Khai báo sử dụng AI (Bắt buộc)</h3>
+<ul>
+<li><strong>Công cụ sử dụng:</strong> Trợ lý AI lập trình Antigravity (hỗ trợ viết mã, gợi ý cấu trúc giao diện web SVG + Pyodide, truy xuất API NCBI và rà soát tài liệu).</li>
+<li><strong>Phần được AI hỗ trợ:</strong> Gợi ý cấu trúc module chuẩn hóa <code>src/fitch_core.py</code>, khung HTML/CSS/JS cho ứng dụng web tĩnh tương tác, kịch bản sinh Notebook và định dạng tài liệu Markdown/HTML.</li>
+<li><strong>Cách nhóm kiểm tra và chịu trách nhiệm:</strong></li>
+<li>Tự chạy tay vị trí 5 (<code>D1</code>, <code>T1</code>) và trường hợp hòa gốc <code>A/C</code> để đối chiếu từng tập <code>S_v</code> và điểm số trước khi chạy code.</li>
+<li>Đối chiếu kết quả tự động bằng 2 hệ thống độc lập là thuật toán <code>Sankoff (0/1)</code> và thư viện <code>Biopython ParsimonyScorer</code> (khớp 20/20 cặp và 15/15 topology).</li>
+<li>Chạy bộ kiểm thử tự động <code>pytest</code> (9 nhóm test bao phủ 10 mã lỗi và bất biến) và kiểm thử tương tác trực tiếp tất cả 5 ca trong <code>Lab11_Gr3_TestPack.json</code> trên trình duyệt thực tế. Mọi thành viên trong nhóm đều nắm vững logic thuật toán và sẵn sàng giải thích mọi đoạn code/kết quả khi vấn đáp.</li>
+</ul>
+</body>
+</html>

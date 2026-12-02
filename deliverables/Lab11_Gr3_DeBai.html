@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lab11 Gr3 DeBai</title>
+  <style>
+@page { size: A4; margin: 18mm 16mm; }
+body {
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  line-height: 1.55;
+  font-size: 10.5pt;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 28px;
+}
+h1 {
+  color: #0f766e;
+  font-size: 18pt;
+  border-bottom: 2px solid #0f766e;
+  padding-bottom: 6px;
+  margin-top: 0;
+}
+h2 {
+  color: #115e59;
+  font-size: 13.5pt;
+  margin-top: 20px;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 3px;
+  page-break-after: avoid;
+}
+h3 { color: #0f172a; font-size: 11.5pt; margin-top: 14px; page-break-after: avoid; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 14px;
+  font-size: 9.5pt;
+  font-variant-numeric: tabular-nums;
+  page-break-inside: avoid;
+}
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+th { background: #f0fdfa; color: #115e59; font-weight: 600; }
+code, pre {
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 9pt;
+  background: #f8fafc;
+  border-radius: 4px;
+}
+code { padding: 1px 4px; border: 1px solid #e2e8f0; }
+pre { padding: 10px 12px; border: 1px solid #e2e8f0; overflow-x: auto; page-break-inside: avoid; }
+pre code { border: none; padding: 0; }
+blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  background: #f0fdfa;
+  border-left: 3px solid #0f766e;
+  color: #134e4a;
+}
+.print-bar {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5pt;
+}
+.print-btn {
+  background: #0f766e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media print {
+  body { padding: 0; max-width: none; }
+  .print-bar { display: none; }
+}
+</style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>Bản định dạng chuẩn A4 · Nhấn <strong>Ctrl+P → Save as PDF</strong> để xuất file nộp LMS</span>
+    <button class="print-btn" onclick="window.print()">In / Xuất PDF</button>
+  </div>
+  <h1>PHIẾU ĐỀ BÀI LAB11 – NHÓM Gr3 (HƯỚNG C)</h1>
+<p><strong>Học phần:</strong> MAT3390 – Nhập môn Tin sinh học · <strong>Nhóm thực hiện:</strong> Gr3 (3 thành viên)</p>
+<table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Mục</th>
+<th>Nội dung nhóm Gr3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Tên đề bài</strong></td>
+<td><strong>Hướng C – Ứng dụng tương tác minh họa thuật toán Fitch (<em>Fitch Parsimony Studio</em>)</strong> khảo sát quan hệ tiến hóa các chủng Coronavirus vùng Spike qua Python Core + Pyodide</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Câu hỏi sinh học</strong></td>
+<td>Giữa các cây giả thuyết cho 6 chủng Coronavirus (Wuhan-Hu-1, Alpha, Delta, Omicron, RaTG13, SARS-CoV), cây nào cần ít thay thế nucleotide nhất ở vùng Spike (NTD Δ69–70 &amp; RBD 477–502), các trạng thái tổ tiên giả định có duy nhất không, và chính sách xử lý khoảng trống (<code>gap</code>) làm thay đổi điểm cũng như cây tối ưu ra sao?</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Dữ liệu</strong></td>
+<td>(a) Bộ dữ liệu chuẩn học phần <strong>D1–D3</strong> (§4.1: <code>D1</code> 5 mẫu virus 20 nt + 5 cây ứng viên; <code>D2</code> 5 chuỗi 8 nt; <code>D3</code> LSV Hình 6.11, Lesk tr.254, Com&amp;Pev2 Fig. 7.27).<br>(b) Bộ dữ liệu riêng <strong>D4 (6 taxon × 28 nt)</strong>: trích xuất xác thực từ NCBI E-utilities (<code>NC_045512.2</code> Wuhan-Hu-1, <code>OL461702.1</code> Alpha B.1.1.7, <code>OR323381.1</code> Delta B.1.617.2, <code>PP847536.1</code> Omicron BA.1, <code>MN996532.2</code> RaTG13, <code>NC_004718.3</code> SARS-CoV Tor2) trên 3 khối vùng Spike (<code>21763–21770</code>, <code>22991–23000</code>, <code>23060–23069</code> theo tọa độ <code>NC_045512.2</code>). Chứa cả vị trí bảo tồn, singleton, mang thông tin, homoplasy hội tụ (N501Y, T478K) và cột gap Δ69–70.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Input / Output</strong></td>
+<td><strong>Input:</strong> Cây nhị phân có gốc dạng Newick (hỗ trợ bỏ qua độ dài nhánh); Alignment dạng FASTA hoặc <code>NHÃN CHUỖI</code> (1 vị trí hoặc nhiều vị trí).<br><strong>Output:</strong> Tập Fitch <code>S_v</code> mọi nút, bảng từng bước Hậu thứ tự (Giao/Hợp, điểm cộng dồn), bảng gán trạng thái Tiền thứ tự <code>a(v)</code>, sơ đồ cây SVG tô màu cạnh đổi, tổng điểm <code>P(T)</code>, so sánh 2 cây, toàn bộ các cách gán hòa tối ưu, và chuỗi Newick gắn nhãn trạng thái.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Policy</strong></td>
+<td>- Cây nhị phân có gốc (mỗi nút trong đúng 2 con); lỗi cú pháp/cấu trúc/dữ liệu báo mã chuẩn (<code>TOO_FEW_SEQUENCES</code>, <code>BAD_LABEL</code>, <code>EMPTY_SEQUENCE</code>, <code>INVALID_SYMBOL</code>, <code>UNEQUAL_LENGTH</code>, <code>BAD_SITE</code>, <code>BAD_NEWICK</code>, <code>NOT_BINARY</code>, <code>BAD_NODE_NAME</code>, <code>LEAF_MISMATCH</code>), <strong>không tự sửa</strong>.<br>- Chi phí thay thế 0/1 đồng nhất.<br>- Hòa trạng thái: gốc chọn <code>min(S_root)</code> theo <code>A &lt; C &lt; G &lt; T (&lt; -)</code> (cho phép đổi sang trạng thái hòa khác trong <code>S_root</code> để minh họa); nút con giữ <code>a(cha)</code> nếu <code>∈ S_v</code>, ngược lại chọn <code>min(S_v)</code>. Hòa giữa cây: trả mọi cây đạt <code>min P(T)</code>, xếp theo tên tăng dần.<br>- Gap policy chuyển đổi minh bạch: <code>STRICT_ACGT</code> (mặc định chuẩn Lab11), <code>DROP_GAPS</code> (loại cột có <code>-</code>), <code>GAP_AS_5TH</code> (coi <code>-</code> là trạng thái thứ 5).</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Phạm vi</strong></td>
+<td><strong>Bắt buộc (§5.3):</strong> (1) Nhập liệu Newick/Alignment &amp; báo lỗi có mã; (2) Minh họa từng bước Bước 1 &amp; Bước 2 kèm nút Tiếp/Lùi/Đầu/Cuối/Tự chạy; (3) Chế độ nhiều vị trí &amp; so sánh 2 cây cạnh nhau; (4) Khám phá trường hợp hòa song song; (5) Kiểm chứng khớp giá trị neo §4.2 &amp; Biopython.<br><strong>Mở rộng (chọn 1):</strong> Chế độ <strong>Tự kiểm tra (Quiz Mode)</strong> cho người học tự chọn tập <code>S_v</code>, phép Giao/Hợp và trạng thái gán <code>a(v)</code>, được chấm điểm và giải thích tức thì bởi lõi Python.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Tiêu chí thành công</strong></td>
+<td>(1) Đạt 100% giá trị neo §4.2 (<code>D1</code> vị trí 5 = 2, <code>P(T1) = 19</code>, <code>D3 LSV = [2,3,3]</code>); (2) Khớp 100% với <code>Biopython ParsimonyScorer</code> và <code>Sankoff (0/1)</code> trên cả 20 cặp kiểm chứng <code>D1–D4</code> và toàn bộ 15 cây <code>D1, D2</code>; (3) <code>pytest</code> vượt qua tất cả unit test (kể cả 10 mã lỗi &amp; bất biến); (4) Web tĩnh deploy GitHub Pages chạy mượt trên trình duyệt thật với <code>5/5</code> ca <code>TestPack</code> đạt <code>PASS</code>.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Kế hoạch kiểm thử</strong></td>
+<td><strong>Trong nhóm (3 nguồn độc lập §4.3):</strong> Chạy tay (vị trí 5 <code>T1</code> + <code>D4</code>), Code Python tự cài (<code>src/fitch_core.py</code>), thuật toán <code>Sankoff (0/1)</code>, và thư viện chuẩn <code>Biopython ParsimonyScorer</code>.<br><strong>Chéo giữa nhóm (Gói 5 ca <code>Lab11_Gr3_TestPack.json</code>):</strong> Gồm <code>TC01</code> (neo chuẩn), <code>TC02</code> (hòa nhiều cách gán tối ưu — 4 nghiệm), <code>TC03</code> (hòa nhiều cây UPGMA trên <code>D2</code>), <code>TC04</code> (dữ liệu thật NCBI <code>D4</code> đổi cây theo Gap Policy), <code>TC05</code> (cây không nhị phân <code>U1</code> -&gt; <code>NOT_BINARY</code>). Sẵn sàng gửi sang nhóm Hướng B và tiếp nhận bộ test từ nhóm Hướng A.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Phân công (3 thành viên)</strong></td>
+<td>- <strong>Thành viên 1 (Lõi thuật toán &amp; Kiểm chứng):</strong> Thiết kế <code>src/fitch_core.py</code> (Newick parser, Fitch 2 bước, Sankoff 0/1, 10 mã lỗi), viết bộ kiểm thử <code>tests/test_fitch_core.py</code>, đối chiếu Biopython.<br>- <strong>Thành viên 2 (Dữ liệu NCBI &amp; Notebook):</strong> Truy xuất 6 chủng Coronavirus từ NCBI (<code>build_d4_dataset.py</code>), hoàn thiện <code>notebooks/Lab11_Gr3_C.ipynb</code>, xuất <code>presets.json</code> &amp; <code>Lab11_Gr3_TestPack.json</code>, thực hiện bảng chạy tay &amp; mục diễn giải sinh học.<br>- <strong>Thành viên 3 (Ứng dụng Web &amp; Triển khai):</strong> Xây dựng giao diện SVG tương tác + Quiz Mode + Pyodide (<code>web/</code>), cấu hình GitHub Actions (<code>deploy-pages.yml</code>), quay video demo ≤ 3 phút và hoàn thiện báo cáo + hướng dẫn chạy.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Rủi ro &amp; Thu hẹp</strong></td>
+<td><strong>Rủi ro 1:</strong> Mạng chậm khi trình duyệt tải Pyodide (~8 MB) từ CDN → <em>Giải pháp:</em> nạp sẵn <code>data/presets.json</code> để web hiển thị tức thì ở <code>0ms</code> và chạy Pyodide ở chế độ nền.<br><strong>Rủi ro 2:</strong> Hàm <code>Biopython ParsimonyScorer</code> lỗi khi cây thiếu độ dài nhánh hoặc tự đổi gốc tại chỗ → <em>Giải pháp:</em> sao chép sâu (<code>deepcopy</code>) và gán độ dài nhánh mặc định <code>1.0</code> trước khi đối chiếu.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

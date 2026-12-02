@@ -1,0 +1,76 @@
+{
+  "dataset_id": "D4",
+  "title": "6 chủng Coronavirus – Vùng Spike (NTD Δ69–70 + RBD S477N/T478K + RBD N501Y)",
+  "reference_accession": "NC_045512.2",
+  "length": 28,
+  "blocks_1based_on_NC_045512_2": [
+    {
+      "name": "Spike NTD Δ69-70",
+      "ref_start": 21763,
+      "ref_end": 21770,
+      "cols": "1..8"
+    },
+    {
+      "name": "Spike RBD 477-479 (S477N/T478K)",
+      "ref_start": 22991,
+      "ref_end": 23000,
+      "cols": "9..18"
+    },
+    {
+      "name": "Spike RBD 500-502 (N501Y)",
+      "ref_start": 23060,
+      "ref_end": 23069,
+      "cols": "19..28"
+    }
+  ],
+  "candidate_trees": {
+    "T_Alpha_Omicron": "((((Alpha,Omicron),Delta),Wuhan),(RaTG13,SARS_CoV));",
+    "T_Wuhan_Alpha": "((((Wuhan,Alpha),Delta),Omicron),(RaTG13,SARS_CoV));",
+    "T_Delta_Omicron": "((((Delta,Omicron),Alpha),Wuhan),(RaTG13,SARS_CoV));",
+    "T_StarOut": "((((Wuhan,Delta),Alpha),Omicron),(RaTG13,SARS_CoV));"
+  },
+  "strains": [
+    {
+      "label": "Wuhan",
+      "accession": "NC_045512.2",
+      "description": "SARS-CoV-2 Wuhan-Hu-1 (RefSeq)",
+      "ncbi_header": ">NC_045512.2 Severe acute respiratory syndrome coronavirus 2 isolate Wuhan-Hu-1, complete genome",
+      "sequence": "TATACATGAGCACACCTTACTAATGGTG"
+    },
+    {
+      "label": "Alpha",
+      "accession": "OL461702.1",
+      "description": "SARS-CoV-2 Alpha B.1.1.7 (human/MEX/ZAC_0977/2021)",
+      "ncbi_header": ">OL461702.1 Severe acute respiratory syndrome coronavirus 2 isolate SARS-CoV-2/human/MEX/ZAC_0977/2021, complete genome",
+      "sequence": "TA------AGCACACCTTACTTATGGTG"
+    },
+    {
+      "label": "Delta",
+      "accession": "OR323381.1",
+      "description": "SARS-CoV-2 Delta B.1.617.2 (human/FRA/IHUCOVID-050339/2021)",
+      "ncbi_header": ">OR323381.1 Severe acute respiratory syndrome coronavirus 2 isolate SARS-CoV-2/human/FRA/IHUCOVID-050339/2021, complete genome",
+      "sequence": "TATACATGAGCAAACCTTACTAATGGTG"
+    },
+    {
+      "label": "Omicron",
+      "accession": "PP847536.1",
+      "description": "SARS-CoV-2 Omicron BA.1 (human/FRA/IHUCOVID-101532/2022)",
+      "ncbi_header": ">PP847536.1 Severe acute respiratory syndrome coronavirus 2 isolate SARS-CoV-2/human/FRA/IHUCOVID-101532/2022, complete genome",
+      "sequence": "TA------AACAAACCTTACTTATGGTG"
+    },
+    {
+      "label": "RaTG13",
+      "accession": "MN996532.2",
+      "description": "Bat coronavirus RaTG13 (complete genome)",
+      "ncbi_header": ">MN996532.2 Bat coronavirus RaTG13, complete genome",
+      "sequence": "TATACATGAGCAAACCTTACTGATGGTG"
+    },
+    {
+      "label": "SARS_CoV",
+      "accession": "NC_004718.3",
+      "description": "SARS coronavirus Tor2 (RefSeq)",
+      "ncbi_header": ">NC_004718.3 SARS coronavirus Tor2, complete genome",
+      "sequence": "TAT-----GGCAAACCTTACTACTGGCA"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "group": "Gr3",
+  "track": "C",
+  "policy": {
+    "rooted_binary": true,
+    "tie_state_order": "A < C < G < T (< - when GAP_AS_5TH)",
+    "tie_rule": "Root picks min(S_root); non-root keeps a[parent] if in S_v else min(S_v).",
+    "gap_policies": [
+      "STRICT_ACGT",
+      "DROP_GAPS",
+      "GAP_AS_5TH"
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "TC01_Anchor_D1_T1",
+      "category": "Giá trị neo chuẩn (§4.2)",
+      "description": "D1 (5 virus A-E, 20 nt) trên cây T1; kiểm tra P(T1)=19 và chi tiết vị trí 5 (CAACC).",
+      "gap_policy": "STRICT_ACGT",
+      "tree": "((A:0.10,B:0.20)X:0.30,(C:0.25,(D:0.05,E:0.15)W:0.10)Y:0.20)R;",
+      "alignment": {
+        "A": "ATGTCTACGTAAAGAGCCAA",
+        "B": "ATGTATAGGTAAAGTGCCAC",
+        "C": "ATGAACACCACAGCTGCTAA",
+        "D": "ATGTCCCGCACTGCAGCTAA",
+        "E": "ATGTCCCGCACTGCAGGTAC"
+      },
+      "site_1based": 5,
+      "expected": {
+        "status": "OK",
+        "total_score": 19,
+        "site_score": 2,
+        "site_sets": {
+          "X": [
+            "A",
+            "C"
+          ],
+          "W": [
+            "C"
+          ],
+          "Y": [
+            "A",
+            "C"
+          ],
+          "R": [
+            "A",
+            "C"
+          ]
+        },
+        "default_assignment": {
+          "R": "A",
+          "X": "A",
+          "Y": "A",
+          "W": "C"
+        }
+      }
+    },
+    {
+      "case_id": "TC02_Tie_Ancestral_Assignment",
+      "category": "Trường hợp hòa nhiều cách gán tối ưu",
+      "description": "Bẫy LSV tr.117 trên 3 lá ((a,b)ab,c)root với a=A, b=C, c=G: S_root={A,C,G}, tổng 4 cách gán tối ưu ((A,A), (C,C), (G,A), (G,C)) đều có số cạnh đổi = 2.",
+      "gap_policy": "STRICT_ACGT",
+      "tree": "((a,b)ab,c)root;",
+      "alignment": {
+        "a": "A",
+        "b": "C",
+        "c": "G"
+      },
+      "site_1based": 1,
+      "expected": {
+        "status": "OK",
+        "total_score": 2,
+        "num_tie_alternatives": 4,
+        "default_assignment": {
+          "root": "A",
+          "ab": "A",
+          "a": "A",
+          "b": "C",
+          "c": "G"
+        }
+      }
+    },
+    {
+      "case_id": "TC03_Tie_Multi_Tree_D2_UPGMA",
+      "category": "Trường hợp hòa nhiều cây / phân biệt với UPGMA",
+      "description": "D2 (5 chuỗi 8 nt): hai cây UPGMA bị hòa ở Bài 10 cùng cho điểm 5, trong khi T1 đạt cực tiểu duy nhất 4.",
+      "gap_policy": "STRICT_ACGT",
+      "trees": {
+        "T1": "((A,B),(C,(D,E)));",
+        "UPGMA_Tie1": "((A,B),((C,D),E));",
+        "UPGMA_Tie2": "(((A,C),B),(D,E));"
+      },
+      "alignment": {
+        "A": "ATGCTACG",
+        "B": "ATGCTGCG",
+        "C": "ATGATACG",
+        "D": "ATCATACG",
+        "E": "ATCATATG"
+      },
+      "expected": {
+        "status": "OK",
+        "scores": {
+          "T1": 4,
+          "UPGMA_Tie1": 5,
+          "UPGMA_Tie2": 5
+        },
+        "best_trees": [
+          4,
+          [
+            "T1"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "TC04_Real_D4_Coronavirus_GapPolicy",
+      "category": "Dữ liệu thật NCBI D4 có homoplasy & gap",
+      "description": "6 chủng Coronavirus vùng Spike (28 nt): minh họa đổi cây tối ưu giữa DROP_GAPS (hòa 9) và GAP_AS_5TH (T_Alpha_Omicron = 20).",
+      "gap_policy": "GAP_AS_5TH",
+      "tree": "((((Alpha,Omicron),Delta),Wuhan),(RaTG13,SARS_CoV));",
+      "alignment": {
+        "Wuhan": "TATACATGAGCACACCTTACTAATGGTG",
+        "Alpha": "TA------AGCACACCTTACTTATGGTG",
+        "Delta": "TATACATGAGCAAACCTTACTAATGGTG",
+        "Omicron": "TA------AACAAACCTTACTTATGGTG",
+        "RaTG13": "TATACATGAGCAAACCTTACTGATGGTG",
+        "SARS_CoV": "TAT-----GGCAAACCTTACTACTGGCA"
+      },
+      "site_1based": 3,
+      "expected": {
+        "status": "OK",
+        "total_score_GAP_AS_5TH": 20,
+        "total_score_DROP_GAPS": 9
+      }
+    },
+    {
+      "case_id": "TC05_Invalid_Unrooted_Tree_Error",
+      "category": "Dữ liệu/cây không hợp lệ (§4.3 bắt buộc)",
+      "description": "Cây gốc giả 3 con U1 = (A,B,(C,(D,E)W)Y)X; từ Slide 12 phải báo lỗi NOT_BINARY, không tự sửa cây.",
+      "gap_policy": "STRICT_ACGT",
+      "tree": "(A,B,(C,(D,E)W)Y)X;",
+      "alignment": {
+        "A": "ATGTCTACGTAAAGAGCCAA",
+        "B": "ATGTATAGGTAAAGTGCCAC",
+        "C": "ATGAACACCACAGCTGCTAA",
+        "D": "ATGTCCCGCACTGCAGCTAA",
+        "E": "ATGTCCCGCACTGCAGGTAC"
+      },
+      "expected": {
+        "status": "ERROR",
+        "error_code": "NOT_BINARY"
+      }
+    }
+  ]
+}

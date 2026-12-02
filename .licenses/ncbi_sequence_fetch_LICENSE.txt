@@ -1,0 +1,11 @@
+NCBI Sequence Fetch Notice
+==========================
+Date: 2026-12-02T13:59:00+07:00
+Source: National Center for Biotechnology Information (NCBI) E-utilities API
+
+Please review NCBI's terms of service, copyright, and data usage policies at:
+- https://www.ncbi.nlm.nih.gov/
+- https://www.ncbi.nlm.nih.gov/home/about/policies/
+
+Sequences retrieved via the ncbi-sequence-fetch skill are used exclusively
+for educational bioinformatics coursework (MAT3390 Lab11 - Maximum Parsimony).
