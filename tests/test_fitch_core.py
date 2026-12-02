@@ -352,11 +352,11 @@ def test_quiz_grading_and_web_api_run():
 def test_deliverable_testpack_5_cases():
     tp_path = Path(__file__).resolve().parents[1] / "deliverables" / "Lab11_Gr3_TestPack.json"
     tp = json.loads(tp_path.read_text(encoding="utf-8"))
+    assert tp["schema"] == "lab11-fitch-v1"
     assert len(tp["cases"]) == 5
 
     for tc in tp["cases"]:
-        exp = tc["expected"]
-        if exp["status"] == "ERROR":
+        if "expected_error" in tc:
             res = json.loads(
                 fc.web_api_run(
                     json.dumps(
@@ -364,16 +364,16 @@ def test_deliverable_testpack_5_cases():
                             "action": "analyze",
                             "tree1": tc["tree"],
                             "alignment": tc["alignment"],
-                            "gap_policy": tc["gap_policy"],
+                            "gap_policy": "STRICT_ACGT",
                         }
                     )
                 )
             )
             assert res["ok"] is False
-            assert res["error"]["code"] == exp["error_code"]
+            assert res["error"]["code"] == tc["expected_error"]
         elif "trees" in tc:
-            scores = {}
-            for name, nwk in tc["trees"].items():
+            scores = []
+            for nwk in tc["trees"]:
                 res = json.loads(
                     fc.web_api_run(
                         json.dumps(
@@ -381,14 +381,18 @@ def test_deliverable_testpack_5_cases():
                                 "action": "analyze",
                                 "tree1": nwk,
                                 "alignment": tc["alignment"],
-                                "gap_policy": tc["gap_policy"],
+                                "gap_policy": "STRICT_ACGT",
                             }
                         )
                     )
                 )
                 assert res["ok"] is True
-                scores[name] = res["tree1_analysis"]["total_score"]
-            assert scores == exp["scores"]
+                scores.append(res["tree1_analysis"]["total_score"])
+            if "expected_scores" in tc:
+                assert scores == tc["expected_scores"]
+            min_score = min(scores)
+            assert min_score == tc["expected_score"]
+            assert scores.count(min_score) == tc["expected_best_count"]
         else:
             res = json.loads(
                 fc.web_api_run(
@@ -397,31 +401,24 @@ def test_deliverable_testpack_5_cases():
                             "action": "analyze",
                             "tree1": tc["tree"],
                             "alignment": tc["alignment"],
-                            "gap_policy": tc["gap_policy"],
-                            "site_1based": tc.get("site_1based", 1),
+                            "gap_policy": "STRICT_ACGT",
+                            "site_1based": 1,
                         }
                     )
                 )
             )
             assert res["ok"] is True
-            if tc["case_id"] == "TC01_Anchor_D1_T1":
-                assert res["tree1_analysis"]["total_score"] == exp["total_score"]
-                assert res["site_trace"]["score"] == exp["site_score"]
-            elif tc["case_id"] == "TC02_Tie_Ancestral_Assignment":
-                assert res["site_trace"]["score"] == exp["total_score"]
-                assert len(res["site_trace"]["tie_alternatives"]) == exp["num_tie_alternatives"]
-            elif tc["case_id"] == "TC04_Real_D4_Coronavirus_GapPolicy":
-                assert res["tree1_analysis"]["total_score"] == exp["total_score_GAP_AS_5TH"]
-                drop_res = json.loads(
-                    fc.web_api_run(
-                        json.dumps(
-                            {
-                                "action": "analyze",
-                                "tree1": tc["tree"],
-                                "alignment": tc["alignment"],
-                                "gap_policy": "DROP_GAPS",
-                            }
-                        )
-                    )
-                )
-                assert drop_res["tree1_analysis"]["total_score"] == exp["total_score_DROP_GAPS"]
+            assert res["tree1_analysis"]["total_score"] == tc["expected_score"]
+            if "expected_root_set" in tc:
+                trace = res["site_trace"]
+                root_id = trace["root_id"]
+                name_to_id = {n["name"]: n["id"] for n in trace["nodes"]}
+                assert trace["sets"][root_id] == tc["expected_root_set"]
+                assert trace["assignment"][root_id] == tc["expected_root_state"]
+                for node_name, expected_set in tc["expected_fitch_sets"].items():
+                    assert trace["sets"][name_to_id[node_name]] == expected_set
+                alt_states = {
+                    alt["root_state"]: alt["mutated_edges_count"]
+                    for alt in trace["tie_alternatives"]
+                }
+                assert alt_states[tc["alternative_root_state"]] == tc["expected_alternative_score"]

@@ -673,12 +673,12 @@ function renderVerificationTab() {
   const list = $("testpack-list");
   list.innerHTML = (state.testPack?.cases || [])
     .map(
-      (c) => `<div class="tp-item" id="tp-${escapeHtml(c.case_id)}">
+      (c) => `<div class="tp-item" id="tp-${escapeHtml(c.id)}">
         <div>
-          <strong>${escapeHtml(c.case_id)}</strong> · <span class="muted-text">${escapeHtml(c.category)}</span>
-          <p class="muted-text">${escapeHtml(c.description)}</p>
+          <strong>${escapeHtml(c.id)}</strong>${c.expected_error ? ` · <span class="muted-text">Kỳ vọng lỗi ${escapeHtml(c.expected_error)}</span>` : ""}
+          ${c.note ? `<p class="muted-text">${escapeHtml(c.note)}</p>` : ""}
         </div>
-        <span class="tp-status" id="tp-status-${escapeHtml(c.case_id)}">Chưa chạy</span>
+        <span class="tp-status" id="tp-status-${escapeHtml(c.id)}">Chưa chạy</span>
       </div>`
     )
     .join("");
@@ -698,61 +698,61 @@ async function runAllTestPack() {
   let passCount = 0;
   try {
     for (const tc of cases) {
-      const badge = $(`tp-status-${tc.case_id}`);
+      const badge = $(`tp-status-${tc.id}`);
       if (badge) {
         badge.className = "tp-status";
         badge.textContent = "Đang chạy...";
       }
       try {
         let passed = false;
-        if (tc.expected.status === "ERROR") {
+        if (tc.expected_error) {
           const res = await callPythonBridge({
             action: "analyze",
             tree1: tc.tree,
             alignment: tc.alignment,
-            gap_policy: tc.gap_policy,
+            gap_policy: "STRICT_ACGT",
           });
-          passed = !res.ok && res.error?.code === tc.expected.error_code;
+          passed = !res.ok && res.error?.code === tc.expected_error;
           if (badge) badge.textContent = passed ? `PASS (${res.error.code})` : `FAIL`;
-        } else if (tc.trees) {
-          const scores = {};
-          for (const [name, nwk] of Object.entries(tc.trees)) {
+        } else if (Array.isArray(tc.trees)) {
+          const scores = [];
+          for (const nwk of tc.trees) {
             const res = await callPythonBridge({
               action: "analyze",
               tree1: nwk,
               alignment: tc.alignment,
-              gap_policy: tc.gap_policy,
+              gap_policy: "STRICT_ACGT",
             });
-            scores[name] = res.tree1_analysis.total_score;
+            scores.push(res.tree1_analysis.total_score);
           }
-          passed = JSON.stringify(scores) === JSON.stringify(tc.expected.scores);
-          if (badge) badge.textContent = passed ? `PASS (T1=4, UPGMA=5)` : `FAIL`;
+          const minScore = Math.min(...scores);
+          const bestCount = scores.filter((s) => s === minScore).length;
+          passed =
+            minScore === tc.expected_score &&
+            bestCount === tc.expected_best_count &&
+            (!tc.expected_scores || JSON.stringify(scores) === JSON.stringify(tc.expected_scores));
+          if (badge) badge.textContent = passed ? `PASS (min=${minScore}, hòa=${bestCount})` : `FAIL`;
         } else {
           const res = await callPythonBridge({
             action: "analyze",
             tree1: tc.tree,
             alignment: tc.alignment,
-            gap_policy: tc.gap_policy,
-            site_1based: tc.site_1based || 1,
+            gap_policy: "STRICT_ACGT",
+            site_1based: 1,
           });
-          if (tc.case_id === "TC01_Anchor_D1_T1") {
+          passed = res.ok && res.tree1_analysis.total_score === tc.expected_score;
+          if (passed && tc.expected_root_set) {
+            const trace = res.site_trace;
+            const rootId = trace.root_id;
+            const altMatch = (trace.tie_alternatives || []).some(
+              (a) =>
+                a.root_state === tc.alternative_root_state &&
+                a.mutated_edges_count === tc.expected_alternative_score
+            );
             passed =
-              res.tree1_analysis.total_score === tc.expected.total_score &&
-              res.site_trace.score === tc.expected.site_score;
-          } else if (tc.case_id === "TC02_Tie_Ancestral_Assignment") {
-            passed =
-              res.site_trace.score === tc.expected.total_score &&
-              res.site_trace.tie_alternatives.length === tc.expected.num_tie_alternatives;
-          } else {
-            const dropRes = await callPythonBridge({
-              action: "analyze",
-              tree1: tc.tree,
-              alignment: tc.alignment,
-              gap_policy: "DROP_GAPS",
-            });
-            passed =
-              res.tree1_analysis.total_score === tc.expected.total_score_GAP_AS_5TH &&
-              dropRes.tree1_analysis.total_score === tc.expected.total_score_DROP_GAPS;
+              JSON.stringify(trace.sets[rootId]) === JSON.stringify(tc.expected_root_set) &&
+              trace.assignment[rootId] === tc.expected_root_state &&
+              altMatch;
           }
           if (badge) badge.textContent = passed ? `PASS (P=${res.tree1_analysis.total_score})` : `FAIL`;
         }
