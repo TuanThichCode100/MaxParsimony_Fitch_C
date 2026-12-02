@@ -148,13 +148,12 @@ Toàn bộ 20 cặp `(Dataset × Cây)` trên `D1`, `D2`, `D3` (LSV, Lesk, Com&P
 ## 7. Nhật ký đóng góp nhóm Gr3 & Khai báo sử dụng AI
 
 ### 7.1. Nhật ký đóng góp của 3 thành viên (Nhóm Gr3)
-*(Lưu ý: các thành viên điền bổ sung Họ tên & MSSV cụ thể trước khi xuất PDF nộp)*
 
-| Thành viên | Vai trò chính | Phần code / thực nghiệm phụ trách | Kiểm tra & chịu trách nhiệm |
-|---|---|---|---|
-| **Thành viên 1** (`[Họ tên · MSSV]`) | Lõi thuật toán & Kiểm thử | Cài đặt `src/fitch_core.py`, viết bộ `tests/test_fitch_core.py` (10 mã lỗi, bất biến, Sankoff 0/1, đối chiếu Biopython) | Chạy tay vị trí 5; xác minh 100% unit test & giải thích toàn bộ thuật toán Fitch 2 bước |
-| **Thành viên 2** (`[Họ tên · MSSV]`) | Dữ liệu NCBI & Notebook | Truy xuất 6 chủng Coronavirus từ NCBI (`scripts/build_d4_dataset.py`), xây dựng & chạy `notebooks/Lab11_Gr3_C.ipynb`, xuất `presets.json` & `Lab11_Gr3_TestPack.json` | Đối chiếu tọa độ NCBI `NC_045512.2`; kiểm tra phân tích gap policy & viết diễn giải sinh học |
-| **Thành viên 3** (`[Họ tên · MSSV]`) | Web tĩnh, Triển khai & Tài liệu | Thiết kế `web/` (SVG từng bước, Tie Explorer, So sánh 2 cây, Quiz Mode, Pyodide), cấu hình GitHub Actions, viết báo cáo & quay video demo | Kiểm thử giao diện trên trình duyệt (5/5 TestPack PASS), kiểm tra link GitHub Pages & tài liệu nộp |
+| Thành viên | MSSV | Vai trò chính | Phần code / thực nghiệm phụ trách | Kiểm tra & chịu trách nhiệm |
+|---|---|---|---|---|
+| **Đinh Thị Hồng Minh** | `24001686` | Lõi thuật toán & Kiểm thử | Cài đặt `src/fitch_core.py`, viết bộ `tests/test_fitch_core.py` (10 mã lỗi, bất biến, Sankoff 0/1, đối chiếu Biopython) | Chạy tay vị trí 5; xác minh 100% unit test & giải thích toàn bộ thuật toán Fitch 2 bước |
+| **Hoàng Thị Hải Hằng** | `24001667` | Dữ liệu NCBI & Notebook | Truy xuất 6 chủng Coronavirus từ NCBI (`scripts/build_d4_dataset.py`), xây dựng & chạy `notebooks/Lab11_Gr3_C.ipynb`, xuất `presets.json` & `Lab11_Gr3_TestPack.json` | Đối chiếu tọa độ NCBI `NC_045512.2`; kiểm tra phân tích gap policy & viết diễn giải sinh học |
+| **Trần Quang Tuấn** | `24001719` | Web tĩnh, Triển khai & Tài liệu | Thiết kế `web/` (SVG từng bước, Tie Explorer, So sánh 2 cây, Quiz Mode, Pyodide), cấu hình GitHub Actions, viết báo cáo & quay video demo | Kiểm thử giao diện trên trình duyệt (5/5 TestPack PASS), kiểm tra link GitHub Pages & tài liệu nộp |
 
 ### 7.2. Khai báo sử dụng AI (Bắt buộc)
 - **Công cụ sử dụng:** Trợ lý AI lập trình Antigravity (hỗ trợ viết mã, gợi ý cấu trúc giao diện web SVG + Pyodide, truy xuất API NCBI và rà soát tài liệu).

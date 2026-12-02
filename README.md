@@ -2,6 +2,10 @@
 
 Ứng dụng web tương tác và bộ thực nghiệm Jupyter Notebook minh họa từng bước **Maximum Parsimony (MP)** và **thuật toán Fitch**, kết hợp lõi Python dùng chung (`src/fitch_core.py`) chạy cả trên Notebook lẫn trực tiếp trên trình duyệt qua **Pyodide (WebAssembly)** và triển khai tự động lên **GitHub Pages**.
 
+- **Thành viên nhóm Gr3:**
+  - Đinh Thị Hồng Minh (`24001686`)
+  - Hoàng Thị Hải Hằng (`24001667`)
+  - Trần Quang Tuấn (`24001719`)
 - **Link Live Demo (GitHub Pages):** <https://tuanthichcode100.github.io/MaxParsimony_Fitch_C/>
 - **Kho mã nguồn:** <https://github.com/TuanThichCode100/MaxParsimony_Fitch_C>
 - **Link Video Demo (≤ 3 phút):** `[Dán link YouTube / Google Drive sau khi quay theo kịch bản mục 5]`
