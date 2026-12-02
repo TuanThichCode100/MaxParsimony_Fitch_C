@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:21,579
+Xin chào thầy cô và các bạn. Đây là sản phẩm bài tập lớn Lab 11 Hướng C của Nhóm G R 3, gồm ba thành viên: Đinh Thị Hồng Minh, Hoàng Thị Hải Hằng và Trần Quang Tuấn. Nhóm xây dựng ứng dụng web tương tác Fitch Parsimony Studio minh họa thuật toán Fitch từng bước, chạy trực tiếp bằng Python trên trình duyệt.
+
+2
+00:00:22,379 --> 00:00:57,781
+Khi mở ứng dụng trên GitHub Pages, dữ liệu chuẩn D1 gồm năm mẫu virus hiển thị ngay lập tức, đồng thời lõi Python Fitch Core được nạp qua Pyodide. Tại vị trí số 5 trên cây T1, khi bấm Tiếp từng bước ở pha Hậu thứ tự: nút X lấy hợp cho cộng một điểm, nút W lấy giao giữ nguyên điểm, nút Y lấy hợp cộng một, và nút gốc R giao còn tập A, C, đạt tổng điểm bằng 2. Sang pha Tiền thứ tự, thuật toán gán trạng thái tổ tiên và tô màu cam hai cạnh có đột biến thay đổi trạng thái.
+
+3
+00:00:58,581 --> 00:01:19,820
+Đặc biệt, ở khung Trường hợp hòa, người học có thể chuyển từ phương án mặc định gốc R bằng A sang phương án hòa gốc R bằng C và bật chế độ So sánh song song. Hai sơ đồ cạnh nhau chứng minh rõ ràng: vị trí cạnh đột biến có thể thay đổi, nhưng tổng số thay đổi tối ưu vẫn luôn giữ nguyên bằng 2.
+
+4
+00:01:20,620 --> 00:01:50,943
+Tiếp theo là bộ dữ liệu thật D4 gồm sáu chủng Coronavirus vùng Spike truy xuất từ N C B I. Khi chọn chính sách bỏ cột chứa gap, cây Alpha Omicron và Wuhan Alpha hòa nhau ở mức 9 điểm. Nhưng khi chuyển sang coi gap là trạng thái thứ năm, mất đoạn 6 nucleotide làm điểm tăng vọt lên 20 và 26. Ở tab So sánh hai cây, biểu đồ cột giúp đối chiếu từng vị trí và xem hai cấu trúc cây cạnh nhau.
+
+5
+00:01:51,743 --> 00:02:06,873
+Phần mở rộng của ứng dụng là chế độ Tự kiểm tra Quiz Mode. Người học tự tích chọn tập Fitch S_v và phép toán Giao hay Hợp cho từng nút trong. Lõi Python sẽ chấm điểm tức thì và đưa ra giải thích chi tiết bằng tiếng Việt.
+
+6
+00:02:07,673 --> 00:02:30,453
+Ứng dụng tuân thủ chặt chẽ quy tắc không tự sửa dữ liệu lỗi: khi nạp cây ba con U1, hệ thống báo đúng mã lỗi NOT_BINARY. Cuối cùng tại tab Kiểm chứng, toàn bộ hai mươi cặp đối chiếu với Biopython và Sankoff đều khớp một trăm phần trăm, và cả năm ca kiểm thử chéo TestPack đều chạy đạt PASS ngay trên trình duyệt.
+
+7
+00:02:31,253 --> 00:02:42,719
+Toàn bộ mã nguồn, Jupyter Notebook, báo cáo và link chạy thử trực tuyến đã được đóng gói trên GitHub của nhóm G R 3. Cảm ơn thầy cô và các bạn đã theo dõi!

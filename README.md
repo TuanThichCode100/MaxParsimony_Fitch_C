@@ -8,7 +8,7 @@
   - Trần Quang Tuấn (`24001719`)
 - **Link Live Demo (GitHub Pages):** <https://tuanthichcode100.github.io/MaxParsimony_Fitch_C/>
 - **Kho mã nguồn:** <https://github.com/TuanThichCode100/MaxParsimony_Fitch_C>
-- **Link Video Demo (≤ 3 phút):** `[Dán link YouTube / Google Drive sau khi quay theo kịch bản mục 5]`
+- **Video Demo (2 phút 43 giây):** [`deliverables/Lab11_Gr3_Demo.mp4`](deliverables/Lab11_Gr3_Demo.mp4) (kèm phụ đề [`Lab11_Gr3_Demo.srt`](deliverables/Lab11_Gr3_Demo.srt))
 
 ---
 
