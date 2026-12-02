@@ -155,7 +155,7 @@ def synth_all_audio(work_dir: Path) -> list[float]:
         subprocess.run(
             [
                 "ffmpeg", "-y", "-i", str(raw_mp3),
-                "-filter:a", "atempo=1.12",
+                "-filter:a", "atempo=1.45",
                 "-c:a", "libmp3lame", "-q:a", "2",
                 str(mp3_path),
             ],
